@@ -1,0 +1,46 @@
+#!/bin/bash
+
+
+## get mapped reads from bwa
+echo "Sample,Mapped_Reads" > /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/custom_mapped_reads_subset.csv
+  
+  for bam in /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/bam_subset/*_bwa_pair_1004.bam; do
+  sample=$(basename $bam _bwa_pair_1004.bam)
+  mapped=$(samtools view -c -F 4 $bam custom_chr)
+  echo "$sample,$mapped" >> /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/custom_mapped_reads_subset.csv
+done
+
+#####################
+# test for one sample:
+# sample="HG03579"
+# bam="/mmfs1/gscratch/stergachislab/HPRC/custom-hg38/out-illumina-bam/${sample}_bwa_pair_1004.bam"
+# 
+# # count reads mapped for custom contig
+# customcontig_reads=$(samtools view -c -F 4 $bam custom_chr)
+# echo "custom contig reads: $customcontig_reads"
+# 
+# # count reads mapped to those random regions
+# while read chr start end rest; do
+#   samtools view -c -F 4 $bam "${chr}:${start}-${end}"
+# done < random_regions.bed > ${sample}_random_counts.txt
+# 
+# # average counts in random regions across ALL chromosomes (20*22)
+# avg_random=$(awk '{sum+=$1; n++} END {print sum/n}' ${sample}_random_counts.txt)
+# echo "Avg random region reads: $avg_random"
+# 
+# # normalize (the custom contig reads)/(averaged reads across all chromosomes)
+# normalized=$(echo "$customcontig_reads $avg_random" | awk '{if($2>0) print $1/$2; else print "NA"}')
+# echo "Normalized depth: $normalized"
+
+for bam in /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/out-illumina-bam/*_bwa_pair_1004.bam; do
+  sample=$(basename $bam _bwa_pair_1004.bam)
+  echo "Processing $sample..."
+  
+  while read chr start end rest; do
+    count=$(samtools view -c -F 4 $bam "${chr}:${start}-${end}")
+    echo "$chr $start $end $count $sample"
+  done < random_regions.bed >> /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/all_random_counts.txt
+  
+  echo "$sample done"
+done
+
