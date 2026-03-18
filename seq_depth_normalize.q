@@ -1,13 +1,28 @@
 #!/bin/bash
 
 
+# step1. generate random 1004bp regions across 22 chromosomes
+# extract chromosome size from hg38
+awk '$1 ~ /^chr[0-9]+$/ {print $1"\t"$2}' hg38_custom_1004.fa.fai > chrom.sizes
+
+# generate ~20 random regions per chromosome
+while read chr size; do
+bedtools random -l 1004 -n 20 -g <(echo -e "$chr\t$size") >> random_regions.bed ## creates random_regions.bed to be used downstream
+done < chrom.sizes
+
+sort -k1,1 -k2,2n random_regions.bed -o random_regions.bed
+# summary / check that there are 20 regions per chromosome
+cut -f1 random_regions.bed | sort | uniq -c
+
+
+
 ## get mapped reads from bwa
-echo "Sample,Mapped_Reads" > /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/custom_mapped_reads_subset.csv
+echo "Sample,Mapped_Reads" > /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/custom_mapped_reads.csv
   
-  for bam in /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/bam_subset/*_bwa_pair_1004.bam; do
+  for bam in /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/out-illumina-bam/*_bwa_pair_1004.bam; do
   sample=$(basename $bam _bwa_pair_1004.bam)
   mapped=$(samtools view -c -F 4 $bam custom_chr)
-  echo "$sample,$mapped" >> /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/custom_mapped_reads_subset.csv
+  echo "$sample,$mapped" >> /mmfs1/gscratch/stergachislab/HPRC/custom-hg38/custom_mapped_reads.csv
 done
 
 #####################

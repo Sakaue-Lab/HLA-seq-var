@@ -6,10 +6,10 @@ set -euo pipefail
 # output: random_regions.bed 
 # local job; upload random_regions to bucket
 
-REF_FAI="gs://hg38-custom-ref-wb-halcyon-onion-351/hg38-custom/hg38_custom.fa.fai"
-OUTPUT_BUCKET="gs://hg38-custom-ref-wb-halcyon-onion-351/normalize_depth"
+REF_FAI="gs://cloned-hg38-custom-ref-wb-cordial-walnut-9234/hg38-custom/hg38_custom.fa.fai"
+OUTPUT_BUCKET="gs://cloned-hg38-custom-ref-wb-cordial-walnut-9234/normalize_depth"
 REGION_LENGTH=1004
-REGIONS_PER_CHROM=20
+REGIONS_PER_CHROM=10
 
 WORK_DIR="/home/rstudio/herv_seq/normalize_depth"
 mkdir -p "${WORK_DIR}"
