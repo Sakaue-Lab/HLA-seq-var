@@ -1,13 +1,13 @@
-# Subset CRAM Pipeline
+# CRAM → FASTQ → BWA-MEM2 alignment to custom reference
 
 
 ## Overview
 
 This pipeline subsets All of Us whole-genome CRAM files to extract
-multi-mapped and unmapped reads, then realigns them to a custom
-reference genome using BWA-MEM2. It also calculates sequencing depth
-normalization counts from random genomic regions, which is used later
-downstream.
+multi-mapped and unmapped reads (MAPQ \>0), then realigns them to a
+custom reference genome using BWA-MEM2. It also calculates sequencing
+depth normalization counts from random genomic regions, which is used
+later downstream to normalize the custom contig read counts.
 
 **Pipeline steps:**
 
@@ -63,7 +63,7 @@ dstat --provider google-batch --project ${GOOGLE_PROJECT} --location us-central1
   
 # occassionally some samples may take up to 10-12 hours!
 bash extract_completed_sample_ids.bash
-# can pass specific id's file to remove those specfic id's. otherwise default to sample_list.txt
+# can pass a text file to remove specifc samples (for example, if there are a couple of jobs that are taking an unusual long time to run, you can delete the other sample's intermediate files in the meantime). otherwise default to sample_list.txt
 bash 04_cleanup_subset.bash completed_custom_reads_ids.txt
 ```
 
@@ -114,8 +114,13 @@ dstat --provider google-batch --project wb-cordial-walnut-9234 --location us-cen
 
 ## Notes
 
-- **dsub jobs run on separate GCP VMs**
-- **Job names:** Step 2a = `subset-fq-{id}`, Step 2b = `norm-{id}`, Step
-  3 = `bwa-sub-{id}`
+- **dsub jobs run on separate GCP VMs** — they keep running even if you
+  close the workbench. You only need the workbench open to submit/check
+  jobs.
+- **Job names:** Step 2a = `fq-{id}`, Step 2b = `norm-{id}`, Step 3 =
+  `bwa-{id}`. Prefixes were shortened so the sample ID is visible in GCP
+  Batch (long names get truncated).
 - All submit scripts (2a, 2b, 3) accept a sample list file as an
   argument and default to `sample_list.txt`.
+- **Regular VMs:** All scripts use standard (non-preemptible) VMs to
+  avoid jobs being killed by GCP.

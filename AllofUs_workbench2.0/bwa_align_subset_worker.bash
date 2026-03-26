@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 
-# script for BWA-MEM2 alignment
+# Worker script: BWA-MEM2 alignment of subset FASTQs
 
 echo "$(date): Processing sample: ${SAMPLE_ID}"
 echo "R1: ${INPUT_R1}"
@@ -25,5 +25,10 @@ samtools index ${OUTPUT_BAM}
 # Get idxstats for custom_chr
 echo "=== idxstats for custom_chr ==="
 samtools idxstats ${OUTPUT_BAM} | grep custom_chr
+
+# Extract custom_chr mapped read count to output file
+mapped=$(samtools view -c -F 4 ${OUTPUT_BAM} custom_chr)
+echo -e "${SAMPLE_ID}\t${mapped}" > ${OUTPUT_CUSTOM}
+echo "  custom_chr mapped reads: ${mapped}"
 
 echo "$(date): Finished sample: ${SAMPLE_ID}"
