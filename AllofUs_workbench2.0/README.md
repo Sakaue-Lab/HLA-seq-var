@@ -62,17 +62,50 @@ dstat --provider google-batch --project ${GOOGLE_PROJECT} --location us-central1
   --users 'rstudio' --status 'RUNNING'
   
 # occassionally some samples may take up to 10-12 hours!
-bash extract_completed_sample_ids.bash
+# identifies missing/with bam, fastq, and customcontig. Use the output with_bam.txt for removal. this can be done iteratively as more jobs finish.
+bash extract_completed_sample_ids.bash sample_list.txt
+
 # can pass a text file to remove specifc samples (for example, if there are a couple of jobs that are taking an unusual long time to run, you can delete the other sample's intermediate files in the meantime). otherwise default to sample_list.txt
-bash 04_cleanup_subset.bash completed_custom_reads_ids.txt
+bash 04_cleanup_subset.bash with_custom_contig.txt
+```
+
+## Post-processing: merge counts and GMM classification
+
+After all jobs complete, merge the random and custom read counts into a
+single table, normalize the custom contig reads by sequencing depth, and
+classify samples using a Gaussian Mixture Model (GMM).
+
+### Step 5: Merge read counts
+
+Downloads `{id}_random_counts.txt` and `{id}_custom_reads_subset.txt`
+from GCS, computes the median-of-medians across 22 autosomes for random
+counts, and merges everything into one TSV. NA if sample is missing
+
+``` bash
+# Merge into a single TSV (output: 03_27_2026_completed_herv.tsv)
+Rscript 05_merge_read_counts.R all_completed_ids.txt 03_27_2026_completed_herv.tsv
+```
+
+### Step 6: Normalize and GMM classification
+
+Reads the merged TSV from step 5, filters for samples with both random
+and custom read counts, normalizes custom reads by sequencing depth, and
+fits GMM to classify sample haplotype.
+
+``` bash
+# better done manually. 
+Rscript 06_normalize_and_gmm.R 03_27_2026_completed_herv.tsv
 ```
 
 ## Other helpful tips:
 
 ### Check which samples completed each step
 
+Outputs text file lists of samples that have been completed for each
+step.
+
 ``` bash
-bash extract_completed_sample_ids.bash rerun_list.txt
+bash extract_completed_sample_ids.bash sample_list.txt
 ```
 
 This outputs:
