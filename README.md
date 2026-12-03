@@ -1,4 +1,4 @@
-# HLA-HERV-analysis
+# DQ-LTR13 insertion analysis in AllofUs Biobank
 
 Overview of the pipeline: 
 
