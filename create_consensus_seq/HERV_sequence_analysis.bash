@@ -1,6 +1,7 @@
 module load stf/bedtools/2.30.0
 dir="/mmfs1/gscratch/stergachislab/HPRC/assemblies"
-workdir="/mmfs1/gscratch/stergachislab/tt02/seq-var"
+SEQVAR_DIR="${SEQVAR_DIR:-$HOME/seq-var}"   # working folder for the consensus build
+workdir="${SEQVAR_DIR}"
 
 files=(
   "$dir/HG00438_mat_hprc_r2_v1.0.1.fa.gz"

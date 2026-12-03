@@ -5,7 +5,8 @@ library(RColorBrewer)
 library(grid)
 library(gridExtra)
 
-aln_file <- "/mmfs1/gscratch/stergachislab/tt02/seq-var/out_fa/combined.aln.fa"
+seqvar_dir <- Sys.getenv("SEQVAR_DIR", "~/seq-var")   # same folder as HERV_sequence_analysis.bash
+aln_file <- file.path(seqvar_dir, "out_fa", "combined.aln.fa")
 
 seqs_raw <- seqinr::read.fasta(aln_file, seqtype = "DNA", forceDNAtolower = TRUE)
 seq_names <- names(seqs_raw)
@@ -90,7 +91,7 @@ p_overview <- df_full %>%
 
 
 ggsave(
-  filename = "/mmfs1/gscratch/stergachislab/tt02/seq-var/out_fa/alignment_consensus.png",
+  filename = file.path(seqvar_dir, "out_fa", "alignment_consensus.png"),
   plot = p_overview,
   width = 14,
   height = 6,
@@ -141,7 +142,7 @@ p_variant <- df_var %>%
   )
 
 ggsave(
-  filename = "/mmfs1/gscratch/stergachislab/tt02/seq-var/out_fa/variation_position.png",
+  filename = file.path(seqvar_dir, "out_fa", "variation_position.png"),
   plot = p_overview,
   width = 14,
   height = 6,
